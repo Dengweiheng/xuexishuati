@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' - 学习刷题应用'}">学习刷题应用</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="navbar(active)" class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/questions}">学习刷题应用</a>
+        <nav class="menu">
+            <a th:href="@{/questions}" th:classappend="${active == 'questions' ? ' active' : ''}"
+               th:text="${loginUser.role == 'ADMIN' ? '题库管理' : '题库浏览'}">题库</a>
+            <a th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'REVIEWER'}"
+               th:href="@{/tags}" th:classappend="${active == 'tags' ? ' active' : ''}">知识点管理</a>
+            <a th:if="${loginUser.role != 'REVIEWER'}"
+               th:href="@{/compose}" th:classappend="${active == 'compose' ? ' active' : ''}">组卷练习</a>
+            <a th:href="@{/practices}" th:classappend="${active == 'records' ? ' active' : ''}">练习记录</a>
+            <a th:if="${loginUser.role != 'REVIEWER'}"
+               th:href="@{/wrong}" th:classappend="${active == 'wrong' ? ' active' : ''}">错题本</a>
+            <a th:href="@{/stats}" th:classappend="${active == 'stats' ? ' active' : ''}">学习统计</a>
+        </nav>
+        <div class="userbox">
+            <span class="user-name" th:text="${loginUser.nickname}">用户</span>
+            <span class="role-badge"
+                  th:text="${loginUser.role == 'ADMIN' ? '管理员' : (loginUser.role == 'REVIEWER' ? '教研审核员' : '学员')}">角色</span>
+            <button type="button" class="btn btn-light btn-sm" id="logoutBtn">退出登录</button>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>

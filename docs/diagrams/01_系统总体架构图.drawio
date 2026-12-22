@@ -1,0 +1,136 @@
+<mxfile host="app.diagrams.net" modified="2026-12-22T11:15:00.000Z" agent="Antigravity" version="24.7.0">
+  <diagram id="arch-diagram" name="系统总体架构图">
+    <mxGraphModel dx="1200" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 标题 -->
+        <mxCell id="title" value="T6《学习刷题应用》系统总体架构图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="330" y="16" width="500" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 1: 用户与接入层 -->
+        <mxCell id="L1" value="用户与接入层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#93C5FD;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=13;fontStyle=1;fontColor=#1D4ED8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="64" width="1080" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="U1" value="题库管理员 / 教师&#10;(ADMIN)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="190" y="88" width="180" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="U2" value="学员&#10;(STUDENT)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="410" y="88" width="180" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="U3" value="教研审核员（只读）&#10;(REVIEWER)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="630" y="88" width="180" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="U4" value="Nginx 反向代理&#10;(80/443 → 8080)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1E40AF;" vertex="1" parent="1">
+          <mxGeometry x="870" y="88" width="210" height="48" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 2: 表现层 -->
+        <mxCell id="L2" value="表现层（Thymeleaf + 原生 JS + 本地 ECharts，随 Jar 一体发布）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#86EFAC;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=13;fontStyle=1;fontColor=#15803D;" vertex="1" parent="1">
+          <mxGeometry x="40" y="176" width="1080" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="P1" value="登录页&#10;/login" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#22C55E;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="64" y="210" width="116" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="P2" value="题库管理/浏览&#10;/questions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#22C55E;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="192" y="210" width="126" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="P3" value="知识点管理&#10;/tags" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#22C55E;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="330" y="210" width="116" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="P4" value="组卷练习&#10;/compose" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#22C55E;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="458" y="210" width="116" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="P5" value="在线答题与状态&#10;/practices/{id}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#22C55E;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="586" y="210" width="130" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="P6" value="练习记录&#10;/practices" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#22C55E;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="728" y="210" width="116" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="P7" value="错题本&#10;/wrong" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#22C55E;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="856" y="210" width="110" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="P8" value="学习统计&#10;/stats (ECharts)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#22C55E;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="978" y="210" width="122" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 3: 拦截与切面层 -->
+        <mxCell id="L3" value="统一鉴权、拦截与异常处理层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#FDBA74;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=13;fontStyle=1;fontColor=#C2410C;" vertex="1" parent="1">
+          <mxGeometry x="40" y="292" width="1080" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="G_A1" value="AuthInterceptor (/api/**)&#10;HttpSession 校验(401) + @RequireRole 越权拦截(403)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F97316;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="64" y="324" width="330" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="G_A2" value="PageAuthInterceptor&#10;页面未登录拦截并重定向 /login?redirect=..." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F97316;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="415" y="324" width="310" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="G_A3" value="GlobalExceptionHandler + Validation&#10;统一响应 Result&lt;T&gt; + 参数校验 / 409 冲突映射" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F97316;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="746" y="324" width="354" height="42" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 4: 核心业务服务层 -->
+        <mxCell id="L4" value="Spring Boot 3.5 核心业务层（Controller + Service + Scheduler）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#A5B4FC;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=13;fontStyle=1;fontColor=#4338CA;" vertex="1" parent="1">
+          <mxGeometry x="40" y="402" width="1080" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="S1" value="认证服务 (AuthService)&#10;登录 / 登出 / 当前用户&#10;BCrypt 密码校验" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6366F1;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="64" y="438" width="190" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="S2" value="题库与知识点服务 (G1 / G2)&#10;QuestionService / TagService&#10;分页筛选 / 批量逻辑删除&#10;改名同步 + 缓存清理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6366F1;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="272" y="438" width="215" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="S3" value="练习核心服务 (G3 / G4 / G5 / G6)&#10;PracticeService&#10;组卷重算与快照 / 单SQL联查&#10;五态状态机 / CAS 并发幂等" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontStyle=1;fontColor=#1E1B4B;" vertex="1" parent="1">
+          <mxGeometry x="505" y="438" width="235" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="S4" value="错题本与统计服务&#10;WrongQuestion / StatsService&#10;答错幂等累计 / 标记已掌握&#10;总体与知识点正确率聚合" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6366F1;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="758" y="438" width="175" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="S5" value="限时定时任务&#10;PracticeExpireScheduler&#10;@Scheduled 每分钟扫描&#10;超时置 EXPIRED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#78350F;" vertex="1" parent="1">
+          <mxGeometry x="948" y="438" width="152" height="88" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 5: 持久层与存储层 -->
+        <mxCell id="L5" value="数据持久层与基础设施层（MyBatis-Plus + PageHelper + Redis）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=13;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="40" y="566" width="1080" height="146" as="geometry"/>
+        </mxCell>
+        <mxCell id="D1" value="MyBatis-Plus Mapper + 自定义 XML + PageHelper&#10;常规 CRUD / 逻辑删除自动过滤 / G4 单SQL联查 / G5 组合分页 / CAS 条件更新" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="64" y="602" width="590" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="D2" value="MySQL 8.0 数据库（study_quiz · 6 张业务表）&#10;sys_user | knowledge_tag | question | practice_record | practice_item(快照) | wrong_question" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;fontFamily=Microsoft YaHei;fontSize=11;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="64" y="656" width="590" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="D3" value="Redis 缓存（QuestionCacheService · Cache-Aside）&#10;缓存键 quiz:question:{id}，TTL 30 分钟&#10;写后删缓存保证一致性；Redis 异常自动降级直查 MySQL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#7F1D1D;" vertex="1" parent="1">
+          <mxGeometry x="690" y="602" width="410" height="96" as="geometry"/>
+        </mxCell>
+
+        <!-- 层间连线 -->
+        <mxCell id="E1" value="HTTP / Cookie" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=10;fontColor=#475569;" edge="1" parent="1" source="L1" target="L2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="E2" value="fetch /api/** &amp; 页面路由" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=10;fontColor=#475569;" edge="1" parent="1" source="L2" target="L3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="E3" value="放行请求（注入 LoginUser）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=10;fontColor=#475569;" edge="1" parent="1" source="L3" target="L4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="E4" value="SQL / 事务" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=10;fontColor=#1D4ED8;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="580" y="526" as="sourcePoint"/>
+            <mxPoint x="580" y="602" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="E5" value="读/删缓存 (Cache-Aside)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontFamily=Microsoft YaHei;fontSize=10;fontColor=#B91C1C;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="526" as="sourcePoint"/>
+            <mxPoint x="895" y="602" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="380" y="554"/>
+              <mxPoint x="895" y="554"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

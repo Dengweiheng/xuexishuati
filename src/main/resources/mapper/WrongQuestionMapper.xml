@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studyquiz.mapper.WrongQuestionMapper">
+
+    <!-- 依赖 uk_user_question 唯一约束实现幂等写入；逻辑删除过的错题再次答错时恢复 -->
+    <insert id="upsertWrong">
+        INSERT INTO wrong_question (user_id, question_id, wrong_count, last_wrong_answer, status,
+                                    create_time, update_time, is_deleted)
+        VALUES (#{userId}, #{questionId}, 1, #{lastWrongAnswer,jdbcType=CHAR}, 'UNRESOLVED', NOW(), NOW(), 0)
+        ON DUPLICATE KEY UPDATE wrong_count       = wrong_count + 1,
+                                last_wrong_answer = VALUES(last_wrong_answer),
+                                status            = 'UNRESOLVED',
+                                is_deleted        = 0,
+                                update_time       = NOW()
+    </insert>
+
+    <select id="selectWrongPage" resultType="com.example.studyquiz.vo.WrongQuestionVO">
+        SELECT w.id,
+               w.question_id,
+               w.wrong_count,
+               w.last_wrong_answer,
+               w.status,
+               w.update_time,
+               q.question_code,
+               q.knowledge_tag,
+               q.title,
+               q.options_json,
+               q.correct_answer,
+               q.analysis,
+               q.score
+        FROM wrong_question w
+                 INNER JOIN question q ON q.id = w.question_id AND q.is_deleted = 0
+        <where>
+            w.user_id = #{userId}
+            AND w.is_deleted = 0
+            <if test="status != null and status != ''">
+                AND w.status = #{status}
+            </if>
+            <if test="tag != null and tag != ''">
+                AND q.knowledge_tag = #{tag}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (q.title LIKE CONCAT('%', #{keyword}, '%')
+                    OR q.question_code LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY w.update_time DESC, w.id DESC
+    </select>
+</mapper>

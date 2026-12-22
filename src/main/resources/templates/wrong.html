@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('错题本')}">
+    <title>错题本 - 学习刷题应用</title>
+</head>
+<body th:attr="data-role=${loginUser.role},data-user-id=${loginUser.id}">
+<header th:replace="~{fragments/common :: navbar('wrong')}"></header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>我的错题本</h1>
+            <p class="page-desc">答错的题目会自动进入错题本；可查看解析，并将已经掌握的题目标记为“已掌握”。</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <form id="filterForm" class="toolbar" novalidate>
+            <div class="form-group">
+                <label for="filterStatus">掌握状态</label>
+                <select id="filterStatus">
+                    <option value="">全部状态</option>
+                    <option value="UNRESOLVED">未掌握</option>
+                    <option value="MASTERED">已掌握</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filterTag">知识点</label>
+                <select id="filterTag">
+                    <option value="">全部知识点</option>
+                </select>
+            </div>
+            <div class="form-group grow">
+                <label for="filterKeyword">关键字</label>
+                <input type="text" id="filterKeyword" maxlength="50" placeholder="题目编号 / 题干 / 知识点">
+            </div>
+            <button type="submit" class="btn btn-primary">查询</button>
+            <button type="button" class="btn btn-light" id="resetBtn">重置</button>
+        </form>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>知识点</th>
+                    <th>题干</th>
+                    <th>我的答案</th>
+                    <th>正确答案</th>
+                    <th>错误次数</th>
+                    <th>状态</th>
+                    <th>更新时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="wrongTbody"></tbody>
+            </table>
+        </div>
+        <div class="pager" id="pager"></div>
+    </div>
+</main>
+
+<!-- 错题解析弹窗 -->
+<div class="modal-mask" id="wrongDetailModal" hidden>
+    <div class="modal">
+        <div class="modal-head">
+            <h3>错题解析</h3>
+            <button type="button" class="modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="modal-body" id="wrongDetailBody"></div>
+    </div>
+</div>
+
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/wrong.js}"></script>
+</body>
+</html>

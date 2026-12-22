@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net" modified="2026-12-22T11:15:00.000Z" agent="Antigravity" version="24.7.0">
+  <diagram id="state-machine" name="练习五态状态机图">
+    <mxGraphModel dx="1320" dy="620" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 标题 -->
+        <mxCell id="title" value="T6《学习刷题应用》练习单五态状态机与拦截规则图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="350" y="18" width="600" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- 起始节点 -->
+        <mxCell id="START" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="142" width="28" height="28" as="geometry"/>
+        </mxCell>
+
+        <!-- 状态 1: NOT_STARTED -->
+        <mxCell id="S1" value="NOT_STARTED&#10;未开始&#10;(组卷完成，尚未计时)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="145" y="116" width="170" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 状态 2: DOING -->
+        <mxCell id="S2" value="DOING&#10;答题中&#10;(已记录 start_time / deadline)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1E40AF;" vertex="1" parent="1">
+          <mxGeometry x="425" y="116" width="195" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 状态 3: SUBMITTED -->
+        <mxCell id="S3" value="SUBMITTED&#10;已提交&#10;(CAS 锁定，自动判分中)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#92400E;" vertex="1" parent="1">
+          <mxGeometry x="760" y="116" width="180" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 状态 4: GRADED (终态) -->
+        <mxCell id="S4" value="GRADED&#10;已批改（终态）&#10;公开得分 / 解析 / 写错题本" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2.5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#166534;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="116" width="180" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 状态 5: EXPIRED (终态) -->
+        <mxCell id="S5" value="EXPIRED&#10;已过期（终态）&#10;超时关闭，禁止再提交" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2.5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#991B1B;" vertex="1" parent="1">
+          <mxGeometry x="430" y="300" width="185" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 状态流转连线 -->
+        <mxCell id="T0" value="G3 组卷" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#334155;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#334155;" edge="1" parent="1" source="START" target="S1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="T1" value="POST /start&#10;casStart()" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563EB;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1D4ED8;" edge="1" parent="1" source="S1" target="S2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="T2" value="POST /submit&#10;casSubmit(未超时)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D97706;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=10.5;fontColor=#B45309;" edge="1" parent="1" source="S2" target="S3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="T3" value="自动批改完成&#10;updateGraded()" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#16A34A;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=10.5;fontColor=#15803D;" edge="1" parent="1" source="S3" target="S4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="T4" value="① 定时任务每分钟扫描 deadline &lt; NOW()&#10;② 交卷时实时校验超时 casExpireIfTimeout()" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#DC2626;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#B91C1C;" edge="1" parent="1" source="S2" target="S5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 异常与拦截规则说明区 -->
+        <mxCell id="RULE_BOX" value="G6 状态机拦截与幂等约束规则&#10;─────────────────────────────────────────────────────────────────────────────&#10;1. 越序拦截：NOT_STARTED 直接调用 /submit → 返回 409「请先开始答题」；DOING 重复调用 /start → 返回 409「请勿重复开始」。&#10;2. 并发幂等拦截：多线程同时调用 /submit，数据库条件更新 WHERE status='DOING' AND deadline &gt;= NOW() 仅允许 1 个请求成功，其余返回 409「请勿重复提交」。&#10;3. 终态不可逆约束：进入 GRADED（已批改）或 EXPIRED（已过期）后，禁止任何再次开始、提交或回退操作，全部返回 409 拦截。&#10;4. 角色与归属权约束：仅练习创建者本人（ADMIN/STUDENT）可触发 start/submit；教研审核员（REVIEWER）只读，写接口直接拦截返回 403。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;align=left;verticalAlign=top;spacingLeft=16;spacingTop=10;fontFamily=Microsoft YaHei;fontSize=11.5;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="40" y="424" width="1220" height="145" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

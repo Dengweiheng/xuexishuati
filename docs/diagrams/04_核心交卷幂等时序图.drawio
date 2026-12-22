@@ -1,0 +1,143 @@
+<mxfile host="app.diagrams.net" modified="2026-12-22T11:15:00.000Z" agent="Antigravity" version="24.7.0">
+  <diagram id="seq-diagram" name="核心交卷幂等时序图">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="780" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 标题 -->
+        <mxCell id="title" value="T6《学习刷题应用》核心交卷、并发幂等与自动批改时序图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="250" y="16" width="660" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- 参与者头 -->
+        <mxCell id="A1" value="学员浏览器&#10;(practice.js)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="60" y="70" width="160" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="A2" value="AuthInterceptor&#10;(登录与角色拦截)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#9A3412;" vertex="1" parent="1">
+          <mxGeometry x="330" y="70" width="170" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="A3" value="PracticeController /&#10;PracticeService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#4F46E5;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#312E81;" vertex="1" parent="1">
+          <mxGeometry x="615" y="70" width="180" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="A4" value="MySQL 8.0&#10;(record / item / wrong)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#14532D;" vertex="1" parent="1">
+          <mxGeometry x="910" y="70" width="190" height="48" as="geometry"/>
+        </mxCell>
+
+        <!-- 生命线 -->
+        <mxCell id="LL1" value="" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="118" as="sourcePoint"/>
+            <mxPoint x="140" y="740" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LL2" value="" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="118" as="sourcePoint"/>
+            <mxPoint x="415" y="740" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LL3" value="" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="118" as="sourcePoint"/>
+            <mxPoint x="705" y="740" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LL4" value="" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1005" y="118" as="sourcePoint"/>
+            <mxPoint x="1005" y="740" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 分支框 1: 失败/幂等拦截 -->
+        <mxCell id="ALT_FAIL" value="alt [CAS 影响行数 == 0（超时 / 并发重复提交）]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#F87171;strokeWidth=1.2;dashed=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontFamily=Microsoft YaHei;fontSize=11;fontStyle=1;fontColor=#B91C1C;" vertex="1" parent="1">
+          <mxGeometry x="90" y="340" width="960" height="108" as="geometry"/>
+        </mxCell>
+
+        <!-- 分支框 2: 成功批改 -->
+        <mxCell id="ALT_OK" value="alt [CAS 影响行数 == 1（仅首个并发请求进入批改事务）]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#4ADE80;strokeWidth=1.2;dashed=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontFamily=Microsoft YaHei;fontSize=11;fontStyle=1;fontColor=#15803D;" vertex="1" parent="1">
+          <mxGeometry x="90" y="466" width="960" height="248" as="geometry"/>
+        </mxCell>
+
+        <!-- 消息 1 -->
+        <mxCell id="M1" value="1. POST /api/practices/{id}/submit (answers)" style="endArrow=block;endFill=1;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="156" as="sourcePoint"/>
+            <mxPoint x="415" y="156" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 消息 2 -->
+        <mxCell id="M2" value="2. 校验 Session(401) &amp; @RequireRole(403) 放行" style="endArrow=block;endFill=1;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="196" as="sourcePoint"/>
+            <mxPoint x="705" y="196" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 消息 3 -->
+        <mxCell id="M3" value="3. 查询主单与明细，校验归属权 / DOING 状态 / 选项 A-D" style="endArrow=block;endFill=1;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="238" as="sourcePoint"/>
+            <mxPoint x="1005" y="238" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 消息 4 (核心 CAS) -->
+        <mxCell id="M4" value="4. casSubmit(): SET status='SUBMITTED'&#10;WHERE status='DOING' AND deadline &gt;= NOW()" style="endArrow=block;endFill=1;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=10.5;fontStyle=1;fontColor=#3730A3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="298" as="sourcePoint"/>
+            <mxPoint x="1005" y="298" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 分支 1 消息 -->
+        <mxCell id="M5" value="5a. casExpireIfTimeout(): 若超时则更新为 EXPIRED（不回滚）" style="endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#B91C1C;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="382" as="sourcePoint"/>
+            <mxPoint x="1005" y="382" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="M6" value="5b. 返回 HTTP 409（练习已超时 / 请勿重复提交）" style="endArrow=open;dashed=1;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#B91C1C;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="424" as="sourcePoint"/>
+            <mxPoint x="140" y="424" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 分支 2 消息 -->
+        <mxCell id="M7" value="6a. 按 answer_snapshot 逐题判分，更新 practice_item (user_answer, is_correct)" style="endArrow=block;endFill=1;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#166534;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="514" as="sourcePoint"/>
+            <mxPoint x="1005" y="514" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="M8" value="6b. 答错题执行 upsertWrong()：ON DUPLICATE KEY UPDATE wrong_count + 1" style="endArrow=block;endFill=1;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#166534;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="560" as="sourcePoint"/>
+            <mxPoint x="1005" y="560" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="M9" value="6c. updateGradedResult(): SET status='GRADED', user_score, correct_count" style="endArrow=block;endFill=1;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#166534;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="606" as="sourcePoint"/>
+            <mxPoint x="1005" y="606" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="M10" value="6d. G4 单条 LEFT JOIN 查询批改后完整详情（含答案与解析）" style="endArrow=block;endFill=1;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#166534;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="652" as="sourcePoint"/>
+            <mxPoint x="1005" y="652" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="M11" value="6e. 返回 HTTP 200 Result&lt;PracticeDetailVO&gt;，前端渲染得分与逐题解析" style="endArrow=open;dashed=1;strokeColor=#16A34A;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=11;fontStyle=1;fontColor=#166534;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="694" as="sourcePoint"/>
+            <mxPoint x="140" y="694" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

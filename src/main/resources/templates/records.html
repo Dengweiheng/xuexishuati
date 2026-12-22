@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('练习记录')}">
+    <title>练习记录 - 学习刷题应用</title>
+</head>
+<body th:attr="data-role=${loginUser.role},data-user-id=${loginUser.id}">
+<header th:replace="~{fragments/common :: navbar('records')}"></header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>练习记录</h1>
+            <p class="page-desc"
+               th:text="${loginUser.role == 'STUDENT' ? '查看我的练习单，支持按状态、创建日期区间和关键字组合筛选。' : '查看全部学员的练习单，支持按状态、创建日期区间和关键字组合筛选。'}">
+                练习单列表</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/compose}" th:if="${loginUser.role != 'REVIEWER'}">去组卷</a>
+    </div>
+
+    <div class="card">
+        <form id="filterForm" class="toolbar" novalidate>
+            <div class="form-group">
+                <label for="filterStatus">状态</label>
+                <select id="filterStatus">
+                    <option value="">全部状态</option>
+                    <option value="NOT_STARTED">未开始</option>
+                    <option value="DOING">答题中</option>
+                    <option value="SUBMITTED">已提交</option>
+                    <option value="GRADED">已批改</option>
+                    <option value="EXPIRED">已过期</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filterStart">开始日期</label>
+                <input type="date" id="filterStart">
+            </div>
+            <div class="form-group">
+                <label for="filterEnd">结束日期</label>
+                <input type="date" id="filterEnd">
+            </div>
+            <div class="form-group grow">
+                <label for="filterKeyword">关键字</label>
+                <input type="text" id="filterKeyword" maxlength="50" placeholder="练习单号 / 标题 / 知识点">
+            </div>
+            <button type="submit" class="btn btn-primary">查询</button>
+            <button type="button" class="btn btn-light" id="resetBtn">重置</button>
+        </form>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>练习单号</th>
+                    <th>标题</th>
+                    <th>知识点</th>
+                    <th>题数</th>
+                    <th>得分</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th>提交时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="recordTbody"></tbody>
+            </table>
+        </div>
+        <div class="pager" id="pager"></div>
+    </div>
+</main>
+
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/records.js}"></script>
+</body>
+</html>

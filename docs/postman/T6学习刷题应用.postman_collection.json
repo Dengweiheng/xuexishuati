@@ -1,0 +1,607 @@
+{
+  "info": {
+    "name": "T6 学习刷题应用",
+    "description": "T6 学习刷题应用接口集合（G1～G6 + 知识点 + 错题本 + 统计 + 权限负向用例）。使用方式：导入 Postman 后按顺序执行；登录请求返回的 JSESSIONID 会被 Postman Cookie Jar 自动保存，后续请求自动携带。先以 admin 执行题库维护，再以 student 执行组卷/答题/错题/统计，最后执行教研审核员只读与 403 用例。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "questionId", "value": "1" },
+    { "key": "tagId", "value": "1" },
+    { "key": "practiceId", "value": "1" },
+    { "key": "itemId1", "value": "1" },
+    { "key": "itemId2", "value": "2" },
+    { "key": "wrongId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "01 鉴权",
+      "item": [
+        {
+          "name": "未登录访问题目列表（应先清空 Cookie，期望 401）",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/questions?pageNum=1&pageSize=5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('未登录返回 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录-管理员 admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('管理员登录成功', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.data.role).to.eql('ADMIN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"admin\",\"password\":\"123456\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "当前登录用户",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 知识点标签",
+      "item": [
+        {
+          "name": "标签列表",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tags"
+          }
+        },
+        {
+          "name": "新增知识点",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tagName\":\"Postman测试标签\",\"description\":\"接口集合演示用\",\"sortNo\":99}"
+            },
+            "url": "{{baseUrl}}/api/tags"
+          }
+        },
+        {
+          "name": "更新知识点",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tagName\":\"Postman测试标签\",\"description\":\"更新说明\",\"sortNo\":99}"
+            },
+            "url": "{{baseUrl}}/api/tags/{{tagId}}"
+          }
+        },
+        {
+          "name": "删除知识点（无题目占用时成功）",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/tags/{{tagId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 G1 基础档案查询",
+      "item": [
+        {
+          "name": "题目详情（Redis 缓存）",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "题目分页-按知识点",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/questions?pageNum=1&pageSize=5&tag=SpringBoot"
+          }
+        },
+        {
+          "name": "题目分页-按关键字",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/questions?pageNum=1&pageSize=10&keyword=Redis"
+          }
+        },
+        {
+          "name": "知识点名称列表",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/questions/tags"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 G2 基础档案维护（ADMIN）",
+      "item": [
+        {
+          "name": "新增题目",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('新增成功', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.id) { pm.collectionVariables.set('questionId', res.data.id); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"questionCode\":\"PM9001\",\"knowledgeTag\":\"SpringBoot\",\"title\":\"Postman 新增题目\",\"options\":{\"A\":\"选项A\",\"B\":\"选项B\",\"C\":\"选项C\",\"D\":\"选项D\"},\"correctAnswer\":\"A\",\"analysis\":\"Postman 示例解析\",\"score\":10}"
+            },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "更新题目",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"questionCode\":\"PM9001\",\"knowledgeTag\":\"SpringBoot\",\"title\":\"Postman 更新后的题目\",\"options\":{\"A\":\"选项A\",\"B\":\"选项B\",\"C\":\"选项C\",\"D\":\"选项D\"},\"correctAnswer\":\"B\",\"analysis\":\"更新后的解析\",\"score\":10}"
+            },
+            "url": "{{baseUrl}}/api/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "单个删除题目（逻辑删除）",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "批量删除题目",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ids\":[9001,9002]}"
+            },
+            "url": "{{baseUrl}}/api/questions/batch"
+          }
+        },
+        {
+          "name": "新增题目-重复编号（期望 409）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('重复编号返回 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"questionCode\":\"Q001\",\"knowledgeTag\":\"SpringBoot\",\"title\":\"重复编号\",\"options\":{\"A\":\"a\",\"B\":\"b\",\"C\":\"c\",\"D\":\"d\"},\"correctAnswer\":\"A\",\"analysis\":\"\",\"score\":10}"
+            },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "新增题目-未维护知识点（期望 400）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('未维护知识点返回 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"questionCode\":\"PM9002\",\"knowledgeTag\":\"未维护知识点\",\"title\":\"非法知识点\",\"options\":{\"A\":\"a\",\"B\":\"b\",\"C\":\"c\",\"D\":\"d\"},\"correctAnswer\":\"A\",\"analysis\":\"\",\"score\":10}"
+            },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 学员登录与 G3 组卷",
+      "item": [
+        {
+          "name": "登录-学员 student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('学员登录成功', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.data.role).to.eql('STUDENT');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"student\",\"password\":\"123456\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "G3 组卷-按知识点随机抽题",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('组卷成功', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.data.totalCount).to.be.above(0);",
+                  "    pm.collectionVariables.set('practiceId', res.data.id);",
+                  "    if (res.data.items && res.data.items.length > 0) {",
+                  "        pm.collectionVariables.set('itemId1', res.data.items[0].id);",
+                  "        pm.collectionVariables.set('itemId2', res.data.items.length > 1 ? res.data.items[1].id : res.data.items[0].id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Postman按知识点组卷\",\"knowledgeTag\":\"SpringBoot\",\"count\":3,\"durationMinutes\":10}"
+            },
+            "url": "{{baseUrl}}/api/practices"
+          }
+        },
+        {
+          "name": "G3 组卷-指定题目 ID",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Postman手动选题\",\"questionIds\":[1,2],\"durationMinutes\":10}"
+            },
+            "url": "{{baseUrl}}/api/practices"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 G4 详情与 G5 分页",
+      "item": [
+        {
+          "name": "G4 练习详情（一次联查）",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practices/{{practiceId}}"
+          }
+        },
+        {
+          "name": "G5 练习记录分页",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practices?pageNum=1&pageSize=10"
+          }
+        },
+        {
+          "name": "G5 组合筛选（状态+时间+关键字）",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practices?pageNum=1&pageSize=10&status=GRADED&startTime=2026-01-01&endTime=2026-12-31&keyword=Postman"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 G6 状态流转与幂等",
+      "item": [
+        {
+          "name": "开始答题",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('开始答题成功', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.data.status).to.eql('DOING');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/practices/{{practiceId}}/start"
+          }
+        },
+        {
+          "name": "重复开始（期望 409）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('重复开始返回 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/practices/{{practiceId}}/start"
+          }
+        },
+        {
+          "name": "交卷并自动批改",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('交卷成功并批改', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.data.status).to.eql('GRADED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"answers\":{\"{{itemId1}}\":\"A\",\"{{itemId2}}\":\"B\"}}"
+            },
+            "url": "{{baseUrl}}/api/practices/{{practiceId}}/submit"
+          }
+        },
+        {
+          "name": "重复交卷（期望 409）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('重复交卷返回 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"answers\":{\"{{itemId1}}\":\"A\",\"{{itemId2}}\":\"B\"}}"
+            },
+            "url": "{{baseUrl}}/api/practices/{{practiceId}}/submit"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 错题本与统计",
+      "item": [
+        {
+          "name": "我的错题分页",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/wrong-questions?pageNum=1&pageSize=10"
+          }
+        },
+        {
+          "name": "标记错题已掌握",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/wrong-questions/{{wrongId}}/master"
+          }
+        },
+        {
+          "name": "学习统计概览",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/stats/overview"
+          }
+        },
+        {
+          "name": "管理员查看指定学员统计",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/stats/overview?userId=2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 教研审核员只读与越权拦截",
+      "item": [
+        {
+          "name": "登录-教研审核员 reviewer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"reviewer\",\"password\":\"123456\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "审核员只读查询练习列表（期望 200）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('审核员可只读查看练习列表', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practices?pageNum=1&pageSize=10"
+          }
+        },
+        {
+          "name": "审核员组卷（期望 403）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('审核员组卷返回 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"knowledgeTag\":\"SpringBoot\",\"count\":1,\"durationMinutes\":5}"
+            },
+            "url": "{{baseUrl}}/api/practices"
+          }
+        },
+        {
+          "name": "审核员新增题目（期望 403）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('审核员写题库返回 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"questionCode\":\"PM9003\",\"knowledgeTag\":\"SpringBoot\",\"title\":\"越权\",\"options\":{\"A\":\"a\",\"B\":\"b\",\"C\":\"c\",\"D\":\"d\"},\"correctAnswer\":\"A\",\"score\":10}"
+            },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "审核员标记错题已掌握（期望 403）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('审核员标记错题返回 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/wrong-questions/{{wrongId}}/master"
+          }
+        }
+      ]
+    }
+  ]
+}

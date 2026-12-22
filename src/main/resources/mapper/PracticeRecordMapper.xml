@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studyquiz.mapper.PracticeRecordMapper">
+
+    <!-- G4：主单 + 明细快照一次联查 -->
+    <resultMap id="PracticeDetailMap" type="com.example.studyquiz.vo.PracticeDetailVO">
+        <id property="id" column="p_id"/>
+        <result property="practiceNo" column="p_practice_no"/>
+        <result property="userId" column="p_user_id"/>
+        <result property="title" column="p_title"/>
+        <result property="knowledgeTag" column="p_knowledge_tag"/>
+        <result property="totalCount" column="p_total_count"/>
+        <result property="totalScore" column="p_total_score"/>
+        <result property="userScore" column="p_user_score"/>
+        <result property="correctCount" column="p_correct_count"/>
+        <result property="status" column="p_status"/>
+        <result property="durationMinutes" column="p_duration_minutes"/>
+        <result property="startTime" column="p_start_time"/>
+        <result property="deadline" column="p_deadline"/>
+        <result property="submitTime" column="p_submit_time"/>
+        <result property="createTime" column="p_create_time"/>
+        <collection property="items" ofType="com.example.studyquiz.vo.PracticeItemVO" notNullColumn="i_id">
+            <id property="id" column="i_id"/>
+            <result property="questionId" column="i_question_id"/>
+            <result property="sortNo" column="i_sort_no"/>
+            <result property="title" column="i_title_snapshot"/>
+            <result property="optionsJson" column="i_options_snapshot"/>
+            <result property="score" column="i_score_snapshot"/>
+            <result property="userAnswer" column="i_user_answer"/>
+            <result property="isCorrect" column="i_is_correct"/>
+            <result property="correctAnswer" column="i_answer_snapshot"/>
+            <result property="analysis" column="i_analysis_snapshot"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectPracticeDetailById" resultMap="PracticeDetailMap">
+        SELECT p.id               AS p_id,
+               p.practice_no      AS p_practice_no,
+               p.user_id          AS p_user_id,
+               p.title            AS p_title,
+               p.knowledge_tag    AS p_knowledge_tag,
+               p.total_count      AS p_total_count,
+               p.total_score      AS p_total_score,
+               p.user_score       AS p_user_score,
+               p.correct_count    AS p_correct_count,
+               p.status           AS p_status,
+               p.duration_minutes AS p_duration_minutes,
+               p.start_time       AS p_start_time,
+               p.deadline         AS p_deadline,
+               p.submit_time      AS p_submit_time,
+               p.create_time      AS p_create_time,
+               i.id                AS i_id,
+               i.question_id       AS i_question_id,
+               i.sort_no           AS i_sort_no,
+               i.title_snapshot    AS i_title_snapshot,
+               i.options_snapshot  AS i_options_snapshot,
+               i.answer_snapshot   AS i_answer_snapshot,
+               i.analysis_snapshot AS i_analysis_snapshot,
+               i.score_snapshot    AS i_score_snapshot,
+               i.user_answer       AS i_user_answer,
+               i.is_correct        AS i_is_correct
+        FROM practice_record p
+                 LEFT JOIN practice_item i ON i.practice_id = p.id AND i.is_deleted = 0
+        WHERE p.id = #{id}
+          AND p.is_deleted = 0
+        ORDER BY i.sort_no ASC, i.id ASC
+    </select>
+
+    <!-- G5：组合条件分页，由 PageHelper 自动追加 LIMIT -->
+    <select id="selectPracticePage" resultType="com.example.studyquiz.vo.PracticeRecordVO">
+        SELECT id,
+               practice_no,
+               user_id,
+               title,
+               knowledge_tag,
+               total_count,
+               total_score,
+               user_score,
+               correct_count,
+               status,
+               duration_minutes,
+               start_time,
+               deadline,
+               submit_time,
+               create_time
+        FROM practice_record
+        <where>
+            is_deleted = 0
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="startTime != null">
+                AND create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND create_time &lt;= #{endTime}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%')
+                    OR practice_no LIKE CONCAT('%', #{keyword}, '%')
+                    OR knowledge_tag LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY create_time DESC, id DESC
+    </select>
+
+    <update id="casStart">
+        UPDATE practice_record
+        SET status     = 'DOING',
+            start_time = NOW(),
+            deadline   = DATE_ADD(NOW(), INTERVAL duration_minutes MINUTE),
+            update_time = NOW()
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND status = 'NOT_STARTED'
+          AND is_deleted = 0
+    </update>
+
+    <update id="casSubmit">
+        UPDATE practice_record
+        SET status      = 'SUBMITTED',
+            submit_time = NOW(),
+            update_time = NOW()
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND status = 'DOING'
+          AND deadline &gt;= NOW()
+          AND is_deleted = 0
+    </update>
+
+    <update id="casExpireIfTimeout">
+        UPDATE practice_record
+        SET status      = 'EXPIRED',
+            update_time = NOW()
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND status = 'DOING'
+          AND deadline &lt; NOW()
+          AND is_deleted = 0
+    </update>
+
+    <update id="expireTimeoutPractices">
+        UPDATE practice_record
+        SET status      = 'EXPIRED',
+            update_time = NOW()
+        WHERE status = 'DOING'
+          AND deadline &lt; NOW()
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateGradedResult">
+        UPDATE practice_record
+        SET status        = 'GRADED',
+            user_score    = #{userScore},
+            correct_count = #{correctCount},
+            update_time   = NOW()
+        WHERE id = #{id}
+          AND status = 'SUBMITTED'
+          AND is_deleted = 0
+    </update>
+
+    <!-- 统计 SQL 1：一条聚合查询返回总体指标 -->
+    <select id="selectOverview" resultType="com.example.studyquiz.vo.StatsOverviewVO">
+        SELECT COUNT(*)                                                                         AS totalPractices,
+               COALESCE(SUM(CASE WHEN status = 'GRADED' THEN 1 ELSE 0 END), 0)                   AS gradedCount,
+               COALESCE(SUM(CASE WHEN status = 'DOING' THEN 1 ELSE 0 END), 0)                    AS doingCount,
+               COALESCE(SUM(CASE WHEN status = 'GRADED' THEN total_count ELSE 0 END), 0)         AS totalQuestions,
+               COALESCE(SUM(CASE WHEN status = 'GRADED' THEN correct_count ELSE 0 END), 0)       AS totalCorrect
+        FROM practice_record
+        WHERE is_deleted = 0
+        <if test="userId != null">
+            AND user_id = #{userId}
+        </if>
+    </select>
+
+    <!-- 统计 SQL 2：按知识点分组统计已批改练习的正确率 -->
+    <select id="selectKnowledgeStats" resultType="com.example.studyquiz.vo.KnowledgeStatVO">
+        SELECT knowledge_tag                              AS knowledgeTag,
+               COUNT(*)                                   AS practiceCount,
+               COALESCE(SUM(total_count), 0)              AS totalQuestions,
+               COALESCE(SUM(correct_count), 0)            AS totalCorrect
+        FROM practice_record
+        WHERE is_deleted = 0
+          AND status = 'GRADED'
+        <if test="userId != null">
+            AND user_id = #{userId}
+        </if>
+        GROUP BY knowledge_tag
+        ORDER BY totalQuestions DESC, knowledge_tag ASC
+    </select>
+</mapper>

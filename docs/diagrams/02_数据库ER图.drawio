@@ -1,0 +1,75 @@
+<mxfile host="app.diagrams.net" modified="2026-12-22T11:15:00.000Z" agent="Antigravity" version="24.7.0">
+  <diagram id="er-diagram" name="数据库ER图">
+    <mxGraphModel dx="1280" dy="840" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1260" pageHeight="840" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 标题 -->
+        <mxCell id="title" value="T6《学习刷题应用》数据库 ER 图（MySQL 8.0 · 6 张业务表）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=1;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="300" y="16" width="660" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- 表 1: sys_user -->
+        <mxCell id="T_USER" value="sys_user（用户与角色表）&#10;───────────────────────────&#10;PK  id : BIGINT AUTO_INCREMENT&#10;UK  username : VARCHAR(50)&#10;    password : VARCHAR(100) [BCrypt]&#10;    nickname : VARCHAR(50)&#10;    role : VARCHAR(20) [ADMIN/STUDENT/REVIEWER]&#10;    create_time / update_time : DATETIME&#10;    is_deleted : TINYINT (0/1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.5;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="76" width="330" height="175" as="geometry"/>
+        </mxCell>
+
+        <!-- 表 2: practice_record -->
+        <mxCell id="T_PR" value="practice_record（练习主单表）&#10;─────────────────────────────&#10;PK  id : BIGINT AUTO_INCREMENT&#10;UK  practice_no : VARCHAR(40)&#10;FK  user_id : BIGINT → sys_user.id&#10;    title : VARCHAR(100)&#10;    knowledge_tag : VARCHAR(50)&#10;    total_count / total_score : INT (服务端重算)&#10;    user_score / correct_count : INT&#10;    status : VARCHAR(20) [5态状态机]&#10;    duration_minutes : INT&#10;    start_time / deadline / submit_time : DATETIME&#10;    create_time / update_time / is_deleted" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#4F46E5;strokeWidth=1.8;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="450" y="76" width="350" height="235" as="geometry"/>
+        </mxCell>
+
+        <!-- 表 3: knowledge_tag -->
+        <mxCell id="T_TAG" value="knowledge_tag（知识点标签档案表）&#10;───────────────────────────&#10;PK  id : BIGINT AUTO_INCREMENT&#10;UK  tag_name : VARCHAR(50)&#10;    description : VARCHAR(200)&#10;    sort_no : INT&#10;    create_time / update_time : DATETIME&#10;    is_deleted : TINYINT (0/1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="880" y="76" width="330" height="165" as="geometry"/>
+        </mxCell>
+
+        <!-- 表 4: wrong_question -->
+        <mxCell id="T_WQ" value="wrong_question（错题本表）&#10;───────────────────────────&#10;PK  id : BIGINT AUTO_INCREMENT&#10;FK  user_id : BIGINT → sys_user.id&#10;FK  question_id : BIGINT → question.id&#10;UK  (user_id, question_id) [幂等累计]&#10;    wrong_count : INT&#10;    last_wrong_answer : CHAR(1)&#10;    status : VARCHAR(20) [UNRESOLVED/MASTERED]&#10;    create_time / update_time / is_deleted" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="450" width="330" height="205" as="geometry"/>
+        </mxCell>
+
+        <!-- 表 5: practice_item -->
+        <mxCell id="T_PI" value="practice_item（练习明细 · 题目快照表）&#10;─────────────────────────────&#10;PK  id : BIGINT AUTO_INCREMENT&#10;FK  practice_id : BIGINT → practice_record.id&#10;FK  question_id : BIGINT → question.id&#10;UK  (practice_id, question_id) / (practice_id, sort_no)&#10;    title_snapshot : VARCHAR(500) [题干快照]&#10;    options_snapshot : JSON [选项快照]&#10;    answer_snapshot : CHAR(1) [答案快照]&#10;    analysis_snapshot : VARCHAR(1000) [解析快照]&#10;    score_snapshot : INT [分值快照]&#10;    user_answer : CHAR(1) / is_correct : TINYINT&#10;    create_time / update_time / is_deleted" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.8;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="450" y="430" width="350" height="245" as="geometry"/>
+        </mxCell>
+
+        <!-- 表 6: question -->
+        <mxCell id="T_Q" value="question（题库档案表）&#10;───────────────────────────&#10;PK  id : BIGINT AUTO_INCREMENT&#10;UK  question_code : VARCHAR(40)&#10;IDX knowledge_tag : VARCHAR(50) → tag_name&#10;    title : VARCHAR(500)&#10;    options_json : JSON (A/B/C/D)&#10;    correct_answer : CHAR(1)&#10;    analysis : VARCHAR(1000)&#10;    score : INT&#10;    create_time / update_time / is_deleted" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="880" y="440" width="330" height="225" as="geometry"/>
+        </mxCell>
+
+        <!-- 底部说明栏 -->
+        <mxCell id="NOTE" value="设计规范说明：① 全部 6 张表均采用 InnoDB + utf8mb4，包含 create_time / update_time 审计字段与 is_deleted 逻辑删除字段；&#10;② practice_item 冗余固化题干、选项、答案、解析、分值快照，隔离题库后续修改；③ 采用逻辑外键 + 唯一/组合索引维护关联，避免外键锁冲突。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;align=left;spacingLeft=14;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="725" width="1170" height="68" as="geometry"/>
+        </mxCell>
+
+        <!-- 关系连线 -->
+        <mxCell id="R1" value="1 : N (user_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#2563EB;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#1D4ED8;" edge="1" parent="1" source="T_USER" target="T_PR">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="R2" value="1 : N (user_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#B91C1C;" edge="1" parent="1" source="T_USER" target="T_WQ">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="R3" value="1 : N (practice_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#4F46E5;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#4338CA;" edge="1" parent="1" source="T_PR" target="T_PI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="R4" value="1 : N (tag_name 逻辑关联)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#15803D;" edge="1" parent="1" source="T_TAG" target="T_Q">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="R5" value="1 : N&#10;快照来源" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#C2410C;" edge="1" parent="1" source="T_Q" target="T_PI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="R6" value="1 : N (question_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DC2626;strokeWidth=1.6;dashed=1;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#B91C1C;" edge="1" parent="1" source="T_Q" target="T_WQ">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1045" y="700"/>
+              <mxPoint x="205" y="700"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

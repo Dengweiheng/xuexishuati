@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('组卷练习')}">
+    <title>组卷练习 - 学习刷题应用</title>
+</head>
+<body th:attr="data-role=${loginUser.role},data-user-id=${loginUser.id}">
+<header th:replace="~{fragments/common :: navbar('compose')}"></header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>组卷练习</h1>
+            <p class="page-desc">按知识点随机抽题，或手动勾选题目生成练习单；生成后进入练习详情页开始答题。</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <form id="composeForm" novalidate>
+            <div class="form-row">
+                <div class="form-group grow">
+                    <label for="practiceTitle">练习名称</label>
+                    <input type="text" id="practiceTitle" maxlength="100" placeholder="选填，留空则自动生成">
+                </div>
+                <div class="form-group">
+                    <label for="durationMinutes">限时时长（分钟）<span class="required">*</span></label>
+                    <input type="number" id="durationMinutes" min="1" max="180" step="1" value="10">
+                </div>
+            </div>
+
+            <div class="mt-16">
+                <div class="compose-modes">
+                    <label><input type="radio" name="composeMode" value="random" checked> 按知识点随机抽题</label>
+                    <label><input type="radio" name="composeMode" value="manual"> 手动选择题目</label>
+                </div>
+
+                <div id="randomPanel" class="mode-panel">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="composeTag">知识点<span class="required">*</span></label>
+                            <select id="composeTag"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="composeCount">抽题数量<span class="required">*</span></label>
+                            <input type="number" id="composeCount" min="1" max="50" step="1" value="5">
+                        </div>
+                    </div>
+                    <p class="form-hint mt-8">系统从所选知识点中随机抽取指定数量的题目；题目数量不足时会提示错误。</p>
+                </div>
+
+                <div id="manualPanel" class="mode-panel" hidden>
+                    <div class="form-row">
+                        <div class="form-group grow">
+                            <label for="pickKeyword">筛选题目</label>
+                            <input type="text" id="pickKeyword" maxlength="50" placeholder="输入题目编号或题干关键字筛选">
+                        </div>
+                        <div class="form-group">
+                            <label>已选题目</label>
+                            <div style="padding:8px 0"><span class="badge badge-blue" id="pickCount">0 题</span></div>
+                        </div>
+                    </div>
+                    <div class="pick-list" id="pickList">
+                        <div class="empty-cell text-muted">题目加载中...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="composeError" class="form-error" hidden></div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-light" id="resetComposeBtn">重置</button>
+                <button type="submit" class="btn btn-primary" id="composeBtn">生成练习单</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/compose.js}"></script>
+</body>
+</html>

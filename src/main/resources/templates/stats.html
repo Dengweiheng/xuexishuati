@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('学习统计')}">
+    <title>学习统计 - 学习刷题应用</title>
+</head>
+<body th:attr="data-role=${loginUser.role},data-user-id=${loginUser.id}">
+<header th:replace="~{fragments/common :: navbar('stats')}"></header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>学习统计</h1>
+            <p class="page-desc"
+               th:text="${loginUser.role == 'STUDENT' ? '查看个人练习正确率与各知识点掌握情况。' : '查看全站或指定学员的练习正确率与各知识点统计。'}">
+                正确率与学习统计</p>
+        </div>
+    </div>
+
+    <div class="card" th:if="${loginUser.role != 'STUDENT'}">
+        <form id="statsFilter" class="toolbar" style="margin-bottom:0" novalidate>
+            <div class="form-group">
+                <label for="userId">学员 ID</label>
+                <input type="number" id="userId" min="1" step="1" placeholder="留空查看全部学员">
+            </div>
+            <button type="submit" class="btn btn-primary">查询</button>
+            <button type="button" class="btn btn-light" id="statsResetBtn">重置</button>
+            <span class="form-hint" style="align-self:center">留空时统计全部学员数据</span>
+        </form>
+    </div>
+
+    <div class="stat-cards mt-16">
+        <div class="stat-card">
+            <div class="label">练习总数</div>
+            <div class="value" id="statTotalPractices">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">已批改</div>
+            <div class="value green" id="statGradedCount">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">答题中</div>
+            <div class="value" id="statDoingCount">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">正确率</div>
+            <div class="value green" id="statAccuracyRate">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">累计答题</div>
+            <div class="value" id="statTotalQuestions">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">累计答对</div>
+            <div class="value green" id="statTotalCorrect">-</div>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+        <div class="card">
+            <div class="card-title">各知识点正确率（%）</div>
+            <div class="chart-box" id="accuracyChart"></div>
+            <div class="chart-empty" id="accuracyEmpty" hidden>暂无知识点统计数据</div>
+        </div>
+        <div class="card">
+            <div class="card-title">练习状态分布</div>
+            <div class="chart-box" id="statusChart"></div>
+            <div class="chart-empty" id="statusEmpty" hidden>暂无练习数据</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">知识点统计明细</div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>知识点</th>
+                    <th>练习次数</th>
+                    <th>答题数</th>
+                    <th>答对数</th>
+                    <th>正确率</th>
+                </tr>
+                </thead>
+                <tbody id="knowledgeTbody"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/lib/echarts.min.js}"></script>
+<script th:src="@{/js/stats.js}"></script>
+</body>
+</html>

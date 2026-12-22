@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('知识点管理')}">
+    <title>知识点管理 - 学习刷题应用</title>
+</head>
+<body th:attr="data-role=${loginUser.role},data-user-id=${loginUser.id}">
+<header th:replace="~{fragments/common :: navbar('tags')}"></header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>知识点管理</h1>
+            <p class="page-desc"
+               th:text="${loginUser.role == 'ADMIN' ? '维护知识点标签；修改名称会同步更新该知识点下的题目，删除前需先清空其下题目。' : '查看知识点标签及说明（只读）。'}">
+                知识点标签列表</p>
+        </div>
+        <div th:if="${loginUser.role == 'ADMIN'}">
+            <button type="button" class="btn btn-primary" id="addTagBtn">新增知识点</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>排序号</th>
+                    <th>知识点名称</th>
+                    <th>说明</th>
+                    <th>创建时间</th>
+                    <th>更新时间</th>
+                    <th th:if="${loginUser.role == 'ADMIN'}">操作</th>
+                </tr>
+                </thead>
+                <tbody id="tagTbody"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- 新增/编辑知识点弹窗 -->
+<div class="modal-mask" id="tagModal" hidden>
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="tagModalTitle">新增知识点</h3>
+            <button type="button" class="modal-close" data-close-modal>&times;</button>
+        </div>
+        <form id="tagForm" class="modal-body" novalidate>
+            <div class="form-group">
+                <label for="tagName">知识点名称<span class="required">*</span></label>
+                <input type="text" id="tagName" maxlength="50" placeholder="如 SpringBoot">
+            </div>
+            <div class="form-group mt-12">
+                <label for="tagDescription">说明</label>
+                <textarea id="tagDescription" maxlength="200" placeholder="选填，不超过 200 字"></textarea>
+            </div>
+            <div class="form-group mt-12">
+                <label for="tagSortNo">排序号<span class="required">*</span></label>
+                <input type="number" id="tagSortNo" min="0" max="9999" step="1" value="0">
+                <span class="form-hint">数值越小越靠前，范围 0 到 9999</span>
+            </div>
+            <div id="tagFormError" class="form-error" hidden></div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-light" data-close-modal>取消</button>
+                <button type="submit" class="btn btn-primary" id="saveTagBtn">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/tags.js}"></script>
+</body>
+</html>

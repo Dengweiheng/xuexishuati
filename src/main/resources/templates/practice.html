@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('练习详情')}">
+    <title>练习详情 - 学习刷题应用</title>
+</head>
+<body th:attr="data-role=${loginUser.role},data-user-id=${loginUser.id},data-practice-id=${practiceId}">
+<header th:replace="~{fragments/common :: navbar('records')}"></header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1 id="practiceTitle">练习详情</h1>
+            <p class="page-desc" id="practiceNo">正在加载练习单...</p>
+        </div>
+        <a class="btn btn-light" th:href="@{/practices}">返回练习记录</a>
+    </div>
+
+    <div id="errorCard" class="card" hidden>
+        <div id="errorText" class="form-error"></div>
+    </div>
+
+    <div id="detailRoot" hidden>
+        <div class="card" id="summaryCard"></div>
+        <div id="itemsWrap" class="mt-16"></div>
+    </div>
+</main>
+
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/practice.js}"></script>
+</body>
+</html>
